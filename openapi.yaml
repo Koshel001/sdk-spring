@@ -1,0 +1,320 @@
+openapi: 3.0.3
+info:
+  title: Medical System API
+  version: 1.0.0
+
+servers:
+  - url: https://api.example.com
+
+paths:
+  /doctors:
+    get:
+      summary: Get list of doctors
+      description: Returns paginated list of doctors with filtering options.
+      parameters:
+        - in: query
+          name: specialty
+          schema:
+            type: string
+          description: Filter by medical specialty
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+          description: Page number
+        - in: query
+          name: size
+          schema:
+            type: integer
+            minimum: 1
+          description: Page size
+      responses:
+        "200":
+          description: List of doctors
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Doctor"
+                  total:
+                    type: integer
+                  page:
+                    type: integer
+                  size:
+                    type: integer
+
+    post:
+      summary: Create a new doctor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorCreate"
+      responses:
+        "201":
+          description: Doctor created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+        "400":
+          description: Invalid input
+
+  /doctors/{doctorId}:
+    get:
+      summary: Get doctor by ID
+      parameters:
+        - in: path
+          name: doctorId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Doctor found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+        "404":
+          description: Doctor not found
+
+    put:
+      summary: Update doctor
+      parameters:
+        - in: path
+          name: doctorId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorUpdate"
+      responses:
+        "200":
+          description: Doctor updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+        "400":
+          description: Invalid input
+        "404":
+          description: Doctor not found
+
+    delete:
+      summary: Delete doctor
+      parameters:
+        - in: path
+          name: doctorId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Doctor deleted
+        "404":
+          description: Doctor not found
+
+  /appointments:
+    get:
+      summary: Get list of appointments
+      parameters:
+        - in: query
+          name: doctorId
+          schema:
+            type: integer
+          description: Filter by doctor ID
+        - in: query
+          name: patientName
+          schema:
+            type: string
+          description: Filter by patient name
+        - in: query
+          name: date
+          schema:
+            type: string
+            format: date
+          description: Filter by appointment date
+      responses:
+        "200":
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+
+    post:
+      summary: Create an appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentCreate"
+      responses:
+        "201":
+          description: Appointment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "400":
+          description: Invalid input
+
+  /appointments/{appointmentId}:
+    get:
+      summary: Get appointment by ID
+      parameters:
+        - in: path
+          name: appointmentId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Appointment found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "404":
+          description: Appointment not found
+
+    put:
+      summary: Update appointment
+      parameters:
+        - in: path
+          name: appointmentId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentUpdate"
+      responses:
+        "200":
+          description: Appointment updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "400":
+          description: Invalid input
+        "404":
+          description: Appointment not found
+
+    delete:
+      summary: Delete appointment
+      parameters:
+        - in: path
+          name: appointmentId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Appointment deleted
+        "404":
+          description: Appointment not found
+
+components:
+  schemas:
+    Doctor:
+      type: object
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        specialty:
+          type: string
+        experienceYears:
+          type: integer
+      required: [id, fullName, specialty]
+
+    DoctorCreate:
+      type: object
+      properties:
+        fullName:
+          type: string
+        specialty:
+          type: string
+        experienceYears:
+          type: integer
+      required: [fullName, specialty]
+
+    DoctorUpdate:
+      type: object
+      properties:
+        fullName:
+          type: string
+        specialty:
+          type: string
+        experienceYears:
+          type: integer
+
+    Appointment:
+      type: object
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        patientName:
+          type: string
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          format: time
+        notes:
+          type: string
+
+    AppointmentCreate:
+      type: object
+      properties:
+        doctorId:
+          type: integer
+        patientName:
+          type: string
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          format: time
+        notes:
+          type: string
+      required: [doctorId, patientName, date, time]
+
+    AppointmentUpdate:
+      type: object
+      properties:
+        doctorId:
+          type: integer
+        patientName:
+          type: string
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          format: time
+        notes:
+          type: string
